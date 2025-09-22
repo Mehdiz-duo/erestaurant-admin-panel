@@ -1,6 +1,6 @@
 <?php
-defined('BASEPATH') or exit('No direct script access allowed');
-ob_start();
+defined('BASEPATH') OR exit('No direct script access allowed');
+
 /*
 |--------------------------------------------------------------------------
 | Base Site URL
@@ -24,7 +24,7 @@ ob_start();
 |
 */
 
-$config['base_url'] = 'http://localhost/erestro_single/';
+$config['base_url'] = 'http://localhost:8050/';
 
 /*
 |--------------------------------------------------------------------------
@@ -53,7 +53,7 @@ $config['index_page'] = '';
 |
 | WARNING: If you set this to 'PATH_INFO', URIs will always be URL-decoded!
 */
-$config['uri_protocol']    = 'REQUEST_URI';
+$config['uri_protocol']	= 'REQUEST_URI';
 
 /*
 |--------------------------------------------------------------------------
@@ -77,7 +77,7 @@ $config['url_suffix'] = '';
 | than english.
 |
 */
-$config['language']    = 'english';
+$config['language']	= 'english';
 
 /*
 |--------------------------------------------------------------------------
@@ -402,11 +402,11 @@ $config['sess_regenerate_destroy'] = FALSE;
 |       'cookie_httponly') will also affect sessions.
 |
 */
-$config['cookie_prefix']    = '';
-$config['cookie_domain']    = '';
-$config['cookie_path']        = '/';
-$config['cookie_secure']    = FALSE;
-$config['cookie_httponly']     = FALSE;
+$config['cookie_prefix']	= '';
+$config['cookie_domain']	= '';
+$config['cookie_path']		= '/';
+$config['cookie_secure']	= FALSE;
+$config['cookie_httponly'] 	= FALSE;
 
 /*
 |--------------------------------------------------------------------------
@@ -456,7 +456,7 @@ $config['csrf_token_name'] = 'ekart_security_token';
 $config['csrf_cookie_name'] = 'ekart_security_cookie';
 $config['csrf_expire'] = 7200;
 $config['csrf_regenerate'] = TRUE;
-$config['csrf_exclude_uris'] = array('admin/product/get_subcategory', 'admin/category/add_category', 'admin/orders/update_orders', 'admin/product/update_product_order', 'admin/orders/delete_orders', 'admin/product/delete_product', 'app/v1/api/[a-z_-]+', 'rider/app/v1/api/[a-z_-]+', 'partner/app/v1/api/[a-z_-]+', 'admin/home/fetch_sales');
+$config['csrf_exclude_uris'] = array('admin/product/get_subcategory', 'admin/category/add_category', 'admin/orders/update_orders', 'admin/product/update_product_order', 'admin/orders/delete_orders', 'admin/product/delete_product', 'app/v1/api/[a-z_-]+', 'delivery_boy/app/v1/api/[a-z_-]+', 'delivery-boy/app/v1/api/[a-z_-]+','admin/home/fetch_sales');
 
 /*
 |--------------------------------------------------------------------------
@@ -584,9 +584,9 @@ $config['system_modules'] = [
 */
 
 $config['type'] = array(
-    'image' => ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'eps'],
-    'video' => ['mp4', '3gp', 'avchd', 'avi', 'flv', 'mkv', 'mov', 'webm', 'wmv', 'mpg', 'mpeg', 'ogg'],
-    'document' => ['doc', 'docx', 'txt', 'pdf', 'ppt', 'pptx'],
-    'spreadsheet' => ['xls', 'xsls'],
-    'archive' => ['zip', '7z', 'bz2', 'gz', 'gzip', 'rar', 'tar'],
+    'image' => ['jpg', 'jpeg', 'png','gif','bmp','eps'],
+    'video' => ['mp4','3gp','avchd','avi','flv','mkv','mov','webm','wmv','mpg','mpeg','ogg'],
+    'document' => ['doc','docx','txt','pdf','ppt','pptx'],
+    'spreadsheet' => ['xls','xsls'],
+    'archive' => ['zip','7z','bz2','gz','gzip','rar','tar'],
 );

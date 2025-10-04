@@ -194,8 +194,11 @@ class Address_model extends CI_Model
             $multipleWhere = ['addr.name' => $search, 'addr.address' => $search, 'addr.mobile' => $search, 'c.name' => $search, 'state' => $search, 'country' => $search, 'addr.pincode' => $search];
         }
 
-        $count_res = $this->db->select(' COUNT(addr.id) as `total` ,addr.*,c.name as city,u.username as username')->join('cities c', 'addr.city_id=c.id', 'left')->join('users u', 'addr.user_id=u.id', 'left');
-
+        // Count query
+        $count_res = $this->db->select('COUNT(addr.id) as total')
+            ->join('cities c', 'addr.city_id=c.id', 'left')
+            ->join('users u', 'addr.user_id=u.id', 'left');
+            
         if (isset($multipleWhere) && !empty($multipleWhere)) {
             $count_res->group_start();
             $count_res->or_like($multipleWhere);

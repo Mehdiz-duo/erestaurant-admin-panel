@@ -26,12 +26,17 @@ class Google_maps
         $this->CI->load->helper('form');
         $system_settings = get_settings('system_settings', true);
 
-        $this->secret_key = $system_settings['google_map_api_key'];
+        // $this->secret_key = $system_settings['google_map_api_key'];
+        $this->secret_key = "AIzaSyC35Kn4tHdS5TLB2IFMX0erX8yFRsjsgsM";
         $this->url = "https://maps.googleapis.com/maps/api/";
+
+        log_message('debug', 'Secret Key: ' . $this->secret_key);
+
     }
     public function get_credentials()
     {
         $data['secret_key'] = $this->secret_key;
+        log_message('debug', 'Secret Key: ' . $this->secret_key);
         $data['url'] = $this->url;
         return $data;
     }

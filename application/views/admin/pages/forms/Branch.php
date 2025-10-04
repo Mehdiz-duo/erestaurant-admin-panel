@@ -1,5 +1,6 @@
 <?php $system_settings = get_settings("system_settings", true);
-$javascript_map_key = $system_settings['google_map_javascript_api_key'];
+// $javascript_map_key = $system_settings['google_map_javascript_api_key'];
+$javascript_map_key = "AIzaSyC35Kn4tHdS5TLB2IFMX0erX8yFRsjsgsM";
 $map_url = "https://maps.googleapis.com/maps/api/js?key=$javascript_map_key&libraries=drawing,places&v=weekly"
 ?>
 <script async defer src="<?= $map_url ?>" />

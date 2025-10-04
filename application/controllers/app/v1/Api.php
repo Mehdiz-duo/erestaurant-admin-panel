@@ -1189,11 +1189,11 @@ class Api extends CI_Controller
         $this->form_validation->set_rules('slug', 'slug', 'trim|xss_clean');
 
         if (!$this->form_validation->run()) {
-
             $this->response['error'] = true;
             $this->response['message'] = strip_tags(validation_errors());
             $this->response['data'] = array();
         } else {
+
             if (isset($_POST['latitude']) && !empty($_POST['latitude']) && empty($_POST['longitude'])) {
                 $this->response['error'] = true;
                 $this->response['message'] = "The Longitude Field is Required";
@@ -1208,6 +1208,7 @@ class Api extends CI_Controller
                 print_r(json_encode($this->response));
                 return;
             }
+
             $filters['longitude'] = (isset($_POST['longitude']) && !empty($_POST['longitude'])) ? $this->input->post("longitude", true) : 0;
             $filters['latitude'] = (isset($_POST['latitude']) && !empty($_POST['latitude'])) ? $this->input->post("latitude", true) : 0;
             $filters['city_id'] = (isset($_POST['city_id']) && !empty($_POST['city_id'])) ? $this->input->post("city_id", true) : 0;

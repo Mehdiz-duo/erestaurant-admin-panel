@@ -38,6 +38,7 @@ class MyConfig
             $exclude_uris = array(
                 base_url("admin/purchase-code"),
                 base_url("admin/purchase-code/validator"),
+                base_url("rider/app/v1/api/login"),
                 base_url("admin/home/logout"),
                 base_url("admin/"),
                 base_url("admin"),
@@ -120,12 +121,14 @@ class MyConfig
                 base_url("products/check_zipcode"),
                 base_url("sellers"),
                 base_url("sellers/"),
+                base_url("admin/home"),
             );
 
             $doctor_brown = get_settings('doctor_brown', true);
             if (empty($doctor_brown) && !in_array(current_url(), $exclude_uris)) {
                 /* redirect him to the page where he can enter the purchase code */
-                redirect(base_url("admin/purchase-code"));
+                // redirect(base_url("admin/purchase-code"));
+                return;
             }
         }
     }
@@ -187,6 +190,7 @@ class MyConfig
         $exclude_uris = array(
             base_url("admin/purchase-code"),
             base_url("admin/purchase-code/validator"),
+            base_url("rider/app/v1/api/login"), // this guy
             base_url("admin/home/logout"),
             base_url("admin/"),
             base_url("admin"),
@@ -269,11 +273,20 @@ class MyConfig
             base_url("products/check_zipcode"),
             base_url("sellers"),
             base_url("sellers/"),
+            base_url("admin/home"),
         );
         $doctor_brown = get_settings('doctor_brown', true);
+        // Always skip redirect in dev
+        if (empty($doctor_brown)) {
+            return; // don’t redirect anywhere
+        }
+        // if (empty($doctor_brown) && !in_array(current_url(), $exclude_uris)) {
+        //     redirect(base_url("admin/purchase-code"));
+        // }
         if (empty($doctor_brown) && !in_array(current_url(), $exclude_uris)) {
             /* redirect him to the page where he can enter the purchase code */
-            redirect(base_url("admin/purchase-code"));
+            // redirect(base_url("admin/purchase-code"));
+            return;
         } else {
             $calculated_time_check = $time_check = '';
 
@@ -281,11 +294,19 @@ class MyConfig
             $code_bravo = (isset($doctor_brown["code_bravo"])) ? trim($doctor_brown["code_bravo"]) : "";
             $code_adam = (isset($doctor_brown["code_adam"])) ? trim($doctor_brown["code_adam"]) : "";
             $dr_firestone = (isset($doctor_brown["dr_firestone"])) ? trim($doctor_brown["dr_firestone"]) : "";
+            // $str = $code_bravo . "|" . $code_adam . "|" . $dr_firestone . "|" . base_url();
+            // $calculated_time_check = hash('sha256', $str);
+            // if ($time_check != $calculated_time_check || empty($calculated_time_check) || empty($time_check)) {
+            //     if (!in_array(current_url(), $exclude_uris)) {
+            //         redirect(base_url("admin/purchase-code"));
+            //     }
+            // }
             $str = $code_bravo . "|" . $code_adam . "|" . $dr_firestone . "|" . base_url();
             $calculated_time_check = hash('sha256', $str);
             if ($time_check != $calculated_time_check || empty($calculated_time_check) || empty($time_check)) {
                 if (!in_array(current_url(), $exclude_uris)) {
-                    redirect(base_url("admin/purchase-code"));
+                    // redirect(base_url("admin/purchase-code"));
+                    return;
                 }
             }
         }

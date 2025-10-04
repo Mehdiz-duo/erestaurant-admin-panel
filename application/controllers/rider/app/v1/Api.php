@@ -136,6 +136,7 @@ class Api extends CI_Controller
             fcm_id: FCM_ID //{ optional }
             device_type: android/ios
         */
+        log_message('debug', 'Rider Login API Called');
 
         $identity_column = $this->config->item('identity', 'ion_auth');
         if ($identity_column == 'mobile') {

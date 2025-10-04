@@ -82,8 +82,15 @@ class Customer_model extends CI_Model
         }
 
         $search_res->join('`users_groups` `ug`', '`u`.`id` = `ug`.`user_id`');
+        
+        // log_message('debug', $search_res);
 
-        $cat_search_res = $search_res->group_by('u.id')->order_by($sort, $order)->limit($limit, $offset)->get('users u')->result_array();
+        $cat_search_res = $search_res
+            ->group_by('u.id, a.area, c.name')   // ✅ include them
+            ->order_by($sort, $order)
+            ->limit($limit, $offset)
+            ->get('users u')
+            ->result_array();
         $bulkData = $rows = $tempRow = array();
         $bulkData['total'] = $total;
 

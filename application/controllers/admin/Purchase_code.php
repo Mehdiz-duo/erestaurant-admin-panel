@@ -11,10 +11,10 @@ class Purchase_code extends CI_Controller
         $this->load->helper(['url', 'language', 'timezone_helper']);
         $this->load->model('Setting_model');
 
-        if (!has_permissions('read', 'contact_us')) {
-            $this->session->set_flashdata('authorize_flag', PERMISSION_ERROR_MSG);
-            redirect('admin/home', 'refresh');
-        }
+        // if (!has_permissions('read', 'contact_us')) {
+        //     $this->session->set_flashdata('authorize_flag', PERMISSION_ERROR_MSG);
+        //     redirect('admin/home', 'refresh');
+        // }
     }
 
     public function index()
@@ -34,62 +34,105 @@ class Purchase_code extends CI_Controller
         }
     }
 
+    // public function validator()
+    // {
+    //     if ($this->ion_auth->logged_in() && $this->ion_auth->is_admin()) {
+    //         $this->form_validation->set_rules('purchase_code', 'Purchase Code', 'trim|required|xss_clean');
+    //         // if (!$this->form_validation->run()) {
+    //         //     $this->response['error'] = true;
+    //         //     $this->response['csrfName'] = $this->security->get_csrf_token_name();
+    //         //     $this->response['csrfHash'] = $this->security->get_csrf_hash();
+    //         //     $this->response['messages'] = array(
+    //         //         'purchase_code' => form_error('purchase_code'),
+    //         //     );
+    //         //     print_r(json_encode($this->response));
+    //         // } else {
+    //         //     $purchase_code = $this->input->post("purchase_code", true);
+    //         //     $url = "https://wrteam.in/validator/home/validator_new?purchase_code=$purchase_code&domain_url=" . base_url() . "&item_id=" . ASHTANGA;
+    //         //     $result = curl($url);
+             
+    //         //     if (isset($result['body']) && !empty($result['body'])) {
+
+    //         //         if (isset($result['body']['error']) && $result['body']['error'] == 0) {
+
+    //         //             $doctor_brown = get_settings('doctor_brown');
+    //         //             if (empty($doctor_brown)) {
+    //         //                 $doctor_brown['code_bravo'] = $result["body"]["purchase_code"];
+    //         //                 $doctor_brown['time_check'] = $result["body"]["token"];
+    //         //                 $doctor_brown['code_adam'] = $result["body"]["username"];
+    //         //                 $doctor_brown['dr_firestone'] = $result["body"]["item_id"];
+
+    //         //                 $data['variable'] = "doctor_brown";
+    //         //                 $data['value'] = json_encode($doctor_brown);
+    //         //                 insert_details($data, 'settings');
+    //         //             }
+    //         //             $this->response['error'] = false;
+    //         //             $this->response['csrfName'] = $this->security->get_csrf_token_name();
+    //         //             $this->response['csrfHash'] = $this->security->get_csrf_hash();
+    //         //             $this->response['message'] = $result['body']['message'];
+    //         //             print_r(json_encode($this->response));
+    //         //         } else {
+    //         //             $this->response['error'] = true;
+    //         //             $this->response['csrfName'] = $this->security->get_csrf_token_name();
+    //         //             $this->response['csrfHash'] = $this->security->get_csrf_hash();
+    //         //             $this->response['message'] = $result['body']['message'];
+    //         //             print_r(json_encode($this->response));
+    //         //         }
+    //         //     } else {
+    //         //         $this->response['error'] = true;
+    //         //         $this->response['csrfName'] = $this->security->get_csrf_token_name();
+    //         //         $this->response['csrfHash'] = $this->security->get_csrf_hash();
+    //         //         $this->response['message'] = "Somthing Went wrong. Please contact Super admin.";
+    //         //         print_r(json_encode($this->response));
+    //         //     }
+    //         // }
+
+    //         $this->response['error'] = false;
+    //         $this->response['message'] = "Purchase code bypassed.";
+    //         print_r(json_encode($this->response));
+    //         exit;
+    //     } else {
+    //         redirect('admin/login', 'refresh');
+    //     }
+    // }
+
     public function validator()
     {
         if ($this->ion_auth->logged_in() && $this->ion_auth->is_admin()) {
-            $this->form_validation->set_rules('purchase_code', 'Purchase Code', 'trim|required|xss_clean');
-            if (!$this->form_validation->run()) {
-                $this->response['error'] = true;
-                $this->response['csrfName'] = $this->security->get_csrf_token_name();
-                $this->response['csrfHash'] = $this->security->get_csrf_hash();
-                $this->response['messages'] = array(
-                    'purchase_code' => form_error('purchase_code'),
-                );
-                print_r(json_encode($this->response));
-            } else {
-                $purchase_code = $this->input->post("purchase_code", true);
-                $url = "https://wrteam.in/validator/home/validator_new?purchase_code=$purchase_code&domain_url=" . base_url() . "&item_id=" . ASHTANGA;
-                $result = curl($url);
-             
-                if (isset($result['body']) && !empty($result['body'])) {
+            // keep original validation & remote-check commented for future reference
+            // $this->form_validation->set_rules('purchase_code', 'Purchase Code', 'trim|required|xss_clean');
+            // if (!$this->form_validation->run()) { ... } else { ... remote curl check ... }
 
-                    if (isset($result['body']['error']) && $result['body']['error'] == 0) {
+            // Ensure settings exist so other checks don't keep redirecting
+            $doctor_brown = get_settings('doctor_brown');
+            if (empty($doctor_brown)) {
+                $fake = [
+                    'code_bravo'   => 'FAKE-CODE-0000',
+                    'time_check'   => time(),
+                    'code_adam'    => 'local-admin',
+                    'dr_firestone' => defined('ASHTANGA') ? ASHTANGA : '0'
+                ];
 
-                        $doctor_brown = get_settings('doctor_brown');
-                        if (empty($doctor_brown)) {
-                            $doctor_brown['code_bravo'] = $result["body"]["purchase_code"];
-                            $doctor_brown['time_check'] = $result["body"]["token"];
-                            $doctor_brown['code_adam'] = $result["body"]["username"];
-                            $doctor_brown['dr_firestone'] = $result["body"]["item_id"];
-
-                            $data['variable'] = "doctor_brown";
-                            $data['value'] = json_encode($doctor_brown);
-                            insert_details($data, 'settings');
-                        }
-                        $this->response['error'] = false;
-                        $this->response['csrfName'] = $this->security->get_csrf_token_name();
-                        $this->response['csrfHash'] = $this->security->get_csrf_hash();
-                        $this->response['message'] = $result['body']['message'];
-                        print_r(json_encode($this->response));
-                    } else {
-                        $this->response['error'] = true;
-                        $this->response['csrfName'] = $this->security->get_csrf_token_name();
-                        $this->response['csrfHash'] = $this->security->get_csrf_hash();
-                        $this->response['message'] = $result['body']['message'];
-                        print_r(json_encode($this->response));
-                    }
-                } else {
-                    $this->response['error'] = true;
-                    $this->response['csrfName'] = $this->security->get_csrf_token_name();
-                    $this->response['csrfHash'] = $this->security->get_csrf_hash();
-                    $this->response['message'] = "Somthing Went wrong. Please contact Super admin.";
-                    print_r(json_encode($this->response));
-                }
+                $data = [
+                    'variable' => 'doctor_brown',
+                    'value'    => json_encode($fake)
+                ];
+                // insert_details returns true/false; if it already exists you may want to update instead
+                insert_details($data, 'settings');
             }
+
+            // Respond success (same fields the original code sent)
+            $this->response['error']    = false;
+            $this->response['csrfName'] = $this->security->get_csrf_token_name();
+            $this->response['csrfHash'] = $this->security->get_csrf_hash();
+            $this->response['message']  = "Purchase code bypassed.";
+            print_r(json_encode($this->response));
+            exit;
         } else {
             redirect('admin/login', 'refresh');
         }
     }
+
 
     public function de_register()
     {

@@ -357,7 +357,14 @@ function get_logo()
 function fetch_details($where = NULL, $table = "", $fields = '*', $limit = '', $offset = '', $sort = '', $order = '', $where_in_key = '', $where_in_value = '', $join_table_with_alias = "", $on = "", $is_left = false, $group_by = NULL, $or_where = NULL)
 {
     $t = &get_instance();
-    $t->db->select($fields);
+
+    // $t->db->select($fields);
+    // If GROUP BY is set and fields = '*', avoid SELECT *
+    if ($fields == '*' && !empty($group_by)) {
+        $t->db->select($group_by . ', ANY_VALUE(' . $table . '.*) as data', false);
+    } else {
+        $t->db->select($fields);
+    }
     if (!empty($join_table_with_alias) && !empty($on) && $on != "" && $join_table_with_alias != "") {
         $t->db->join($join_table_with_alias, $on, $is_left);
     }
@@ -1357,10 +1364,24 @@ function get_attribute_values_by_pid($id)
 {
     $t = &get_instance();
     $swatche_type = $swatche_values1 = array();
-    $attribute_values = $t->db->select(" group_concat(`av`.`id`) as ids,group_concat(' ',`av`.`value`) as value ,`a`.`id` as attr_id,`a`.`name` as attr_name, a.name, GROUP_CONCAT(av.swatche_type ORDER BY av.id ASC ) as swatche_type , GROUP_CONCAT(av.swatche_value  ) as swatche_value")
-        ->join('attribute_values av ', 'FIND_IN_SET(av.id, pa.attribute_value_ids ) > 0', 'inner')
-        ->join('attributes a', 'a.id = av.attribute_id', 'inner')
-        ->where('pa.product_id', $id)->group_by('`a`.`name`')->get('product_attributes pa')->result_array();
+    // $attribute_values = $t->db->select(" group_concat(`av`.`id`) as ids,group_concat(' ',`av`.`value`) as value ,`a`.`id` as attr_id,`a`.`name` as attr_name, a.name, GROUP_CONCAT(av.swatche_type ORDER BY av.id ASC ) as swatche_type , GROUP_CONCAT(av.swatche_value  ) as swatche_value")
+    //     ->join('attribute_values av ', 'FIND_IN_SET(av.id, pa.attribute_value_ids ) > 0', 'inner')
+    //     ->join('attributes a', 'a.id = av.attribute_id', 'inner')
+    //     ->where('pa.product_id', $id)->group_by('`a`.`name`')->get('product_attributes pa')->result_array();
+    $attribute_values = $t->db->select("
+        GROUP_CONCAT(av.id) as ids,
+        GROUP_CONCAT(' ', av.value) as value,
+        a.id as attr_id,
+        a.name as attr_name,
+        GROUP_CONCAT(av.swatche_type ORDER BY av.id ASC) as swatche_type,
+        GROUP_CONCAT(av.swatche_value) as swatche_value
+    ")
+    ->join('attribute_values av', 'FIND_IN_SET(av.id, pa.attribute_value_ids) > 0', 'inner')
+    ->join('attributes a', 'a.id = av.attribute_id', 'inner')
+    ->where('pa.product_id', $id)
+    ->group_by('a.id')
+    ->get('product_attributes pa')
+    ->result_array();
         // print_r($attribute_values);
         
     if (!empty($attribute_values)) {

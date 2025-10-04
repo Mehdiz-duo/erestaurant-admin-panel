@@ -57,7 +57,7 @@ class Product extends CI_Controller
             }
             $this->data['branch'] = fetch_details('', 'branch', 'id,branch_name');
 
-            $this->data['add_on_snaps'] = fetch_details(NULL, 'product_add_ons', '*', '', '', '', '', '', '', "", "", false, "title");
+            $this->data['add_on_snaps'] = fetch_details(NULL, "product_add_ons", "title, MIN(id) as id", "", "", "", "", "", "", "", "", false, "title");
             if (isset($_GET['edit_id']) && !empty($_GET['edit_id'])) {
                 $product_details = fetch_details(['id' => $_GET['edit_id']], 'products', '*');
                 if($product_details[0]['branch_id'] == $_SESSION['branch_id']){

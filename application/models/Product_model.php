@@ -365,10 +365,28 @@ class Product_model extends CI_Model
         foreach ($product_count as $row) {
             $total = $row['total'];
         }
-        $search_res = $this->db->select('product_variants.id AS id, p.id as pid ,p.rating,p.no_of_ratings,p.name,p.branch_id as branch_id ,p.type, p.image, p.status,product_variants.price , product_variants.special_price, product_variants.stock, c.name as category ')
-            ->join(" categories c", "p.category_id=c.id ")
-            ->join('product_variants', 'product_variants.product_id = p.id');
-        $search_res->where('p.branch_id', $_SESSION['branch_id']);
+        // $search_res = $this->db->select('product_variants.id AS id, p.id as pid ,p.rating,p.no_of_ratings,p.name,p.branch_id as branch_id ,p.type, p.image, p.status,product_variants.price , product_variants.special_price, product_variants.stock, c.name as category ')
+        //     ->join(" categories c", "p.category_id=c.id ")
+        //     ->join('product_variants', 'product_variants.product_id = p.id');
+        // $search_res->where('p.branch_id', $_SESSION['branch_id']);
+        $search_res = $this->db->select('
+            ANY_VALUE(product_variants.id) AS id,
+            p.id as pid,
+            p.rating,
+            p.no_of_ratings,
+            p.name,
+            p.branch_id as branch_id,
+            p.type,
+            p.image,
+            p.status,
+            ANY_VALUE(product_variants.price) as price,
+            ANY_VALUE(product_variants.special_price) as special_price,
+            ANY_VALUE(product_variants.stock) as stock,
+            c.name as category
+        ')
+        ->join("categories c", "p.category_id=c.id")
+        ->join("product_variants", "product_variants.product_id = p.id");
+
         if (isset($multipleWhere) && !empty($multipleWhere)) {
             $search_res->group_Start();
             $search_res->or_like($multipleWhere);
@@ -426,8 +444,15 @@ class Product_model extends CI_Model
             $count_res->where("p.type", $product_type);
         }
 
-        $pro_search_res = $search_res->group_by('pid')->order_by($sort, $order)->limit($limit, $offset)->get('products p')->result_array();
-       
+        // $pro_search_res = $search_res->group_by('pid')->order_by($sort, $order)->limit($limit, $offset)->get('products p')->result_array();
+        $pro_search_res = $search_res
+            ->where('p.branch_id', $_SESSION['branch_id'])
+            // ->group_by('p.id')   // safer than just pid
+            ->order_by($sort, $order)
+            ->limit($limit, $offset)
+            ->get('products p')
+            ->result_array();
+
         $currency = get_settings('currency');
         $bulkData = array();
         $bulkData['total'] = $total;
